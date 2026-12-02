@@ -1,0 +1,37 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Local datasets
+data/
+*.db
+*.sqlite
+*.dump
+*.backup
+
+# Generated customer-level outputs and models
+outputs/*.joblib
+outputs/customer_recovery_priority.csv
+outputs/customer_segments.csv
+outputs/order_anomalies.csv
+outputs/inspection_report.txt
+
+# Temporary and backup files
+*_backup*
+*_before_*
+*.log
+*.tmp
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
