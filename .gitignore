@@ -1,4 +1,4 @@
-﻿# Python
+# Python
 __pycache__/
 *.py[cod]
 .venv/
@@ -35,3 +35,15 @@ outputs/inspection_report.txt
 .idea/
 .DS_Store
 Thumbs.db
+
+# Generated analysis outputs
+outputs/*.csv
+outputs/*.joblib
+# Temporary upgrade and debug files
+Revenue-Recovery-Command-Center-Upgrade.zip
+PATCH_INSTRUCTIONS.txt
+dashboard/app_source.txt
+dashboard_app_code.txt
+
+# Generated outputs and local ML models
+outputs/

@@ -53,22 +53,37 @@ def connect_database():
 # LOAD CUSTOMER ORDER DATA
 # --------------------------------------------------
 
-def load_customer_data(engine):
+def load_customer_data(engine=None):
 
-    query = """
-        SELECT
-            order_id,
-            customer_id,
-            order_datetime,
-            order_status,
-            amount_paid
-        FROM revenue_recovery.orders
-        WHERE customer_id IS NOT NULL
-    """
-
-    print("\nLoading customer order data from PostgreSQL...")
-
-    orders = pd.read_sql(query, engine)
+    if engine is None:
+        orders_file = BASE_DIR / "data" / "processed" / "orders_clean.csv"
+        if not orders_file.exists():
+            raise FileNotFoundError(
+                f"Processed orders file not found: {orders_file}. "
+                "Run python src\\clean_data.py first."
+            )
+        print("\nLoading customer order data from local CSV...")
+        orders = pd.read_csv(
+            orders_file,
+            usecols=[
+                "order_id", "customer_id", "order_datetime",
+                "order_status", "amount_paid"
+            ],
+            low_memory=False,
+        )
+    else:
+        query = """
+            SELECT
+                order_id,
+                customer_id,
+                order_datetime,
+                order_status,
+                amount_paid
+            FROM revenue_recovery.orders
+            WHERE customer_id IS NOT NULL
+        """
+        print("\nLoading customer order data from PostgreSQL...")
+        orders = pd.read_sql(query, engine)
 
     if orders.empty:
         raise ValueError("No order records found in the database.")
@@ -304,7 +319,14 @@ def main():
     print("AI CUSTOMER SEGMENTATION - RFM + K-MEANS")
     print("=" * 55)
 
-    engine = connect_database()
+    engine = None
+    if DB_PASSWORD:
+        try:
+            engine = connect_database()
+        except Exception as error:
+            print(f"PostgreSQL unavailable; using local CSV instead: {error}")
+    else:
+        print("DB_PASSWORD is not set; using local CSV data.")
 
     try:
         orders = load_customer_data(engine)
@@ -345,7 +367,8 @@ def main():
         print("\nSUCCESS: CUSTOMER SEGMENTATION COMPLETE!")
 
     finally:
-        engine.dispose()
+        if engine is not None:
+            engine.dispose()
 
 
 if __name__ == "__main__":

@@ -11,10 +11,10 @@ def render_business_analyst_assistant(
     outputs_dir
 ):
     st.divider()
-    st.header("🤖 AI Business Analyst Assistant")
+    st.header("🤖 Business Analyst Assistant")
 
     st.caption(
-        "Ask business questions and explore data-backed findings "
+        "Ask supported business questions and explore data-backed findings "
         "from the Revenue Recovery Command Center."
     )
 

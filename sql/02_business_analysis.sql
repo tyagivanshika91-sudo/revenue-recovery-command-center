@@ -40,15 +40,24 @@ SELECT
     category,
     COUNT(*) AS total_items,
     COUNT(*) FILTER (
+        WHERE LOWER(COALESCE(item_status, '')) IN ('delivered', 'returned')
+    ) AS eligible_fulfilled_items,
+    COUNT(*) FILTER (
         WHERE is_returned IS TRUE
     ) AS returned_items,
     ROUND(
         100.0 * COUNT(*) FILTER (
             WHERE is_returned IS TRUE
-        ) / NULLIF(COUNT(*), 0),
+        ) / NULLIF(
+            COUNT(*) FILTER (
+                WHERE LOWER(COALESCE(item_status, '')) IN ('delivered', 'returned')
+            ), 0
+        ),
         2
     ) AS return_rate_pct,
-    SUM(COALESCE(refund_amount, 0)) AS total_refund_amount
+    SUM(COALESCE(refund_amount, 0)) FILTER (
+        WHERE is_returned IS TRUE
+    ) AS total_refund_amount
 FROM order_items
 GROUP BY category
 ORDER BY total_refund_amount DESC;

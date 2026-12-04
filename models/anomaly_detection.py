@@ -3,6 +3,7 @@ import os
 import numpy as np
 import pandas as pd
 import joblib
+from pathlib import Path
 
 from urllib.parse import quote_plus
 from sqlalchemy import create_engine, text
@@ -24,7 +25,7 @@ MODEL_FILE = "outputs/anomaly_detection_model.joblib"
 os.makedirs("outputs", exist_ok=True)
 
 # --------------------------------------------------
-# DATABASE CONNECTION
+# DATABASE CONNECTION WITH LOCAL CSV FALLBACK
 # --------------------------------------------------
 
 db_user = os.getenv("DB_USER", "postgres")
@@ -33,23 +34,8 @@ db_host = os.getenv("DB_HOST", "127.0.0.1")
 db_port = os.getenv("DB_PORT", "5432")
 db_name = os.getenv("DB_NAME", "revenue_recovery_db")
 
-if not db_password:
-    raise ValueError(
-        "DB_PASSWORD is not set. Set it in PowerShell first."
-    )
-
-connection_url = (
-    f"postgresql+psycopg2://{quote_plus(db_user)}:"
-    f"{quote_plus(db_password)}@{db_host}:{db_port}/{db_name}"
-)
-
-engine = create_engine(connection_url, pool_pre_ping=True)
-
-# --------------------------------------------------
-# LOAD ORDER DATA
-# --------------------------------------------------
-
-print("\nLoading order data from PostgreSQL...")
+BASE_DIR = Path(__file__).resolve().parent.parent
+orders_file = BASE_DIR / "data" / "processed" / "orders_clean.csv"
 
 query = """
     SELECT
@@ -66,15 +52,53 @@ query = """
         promised_delivery_days,
         actual_delivery_days
     FROM revenue_recovery.orders
-    WHERE order_status NOT IN ('Cancelled', 'RTO')
+    WHERE LOWER(COALESCE(order_status, '')) NOT IN (
+          'cancelled', 'rto', 'rto (returned to origin)'
+      )
       AND order_value > 0
 """
 
-with engine.connect() as connection:
-    df = pd.read_sql(text(query), connection)
+df = None
+if db_password:
+    connection_url = (
+        f"postgresql+psycopg2://{quote_plus(db_user)}:"
+        f"{quote_plus(db_password)}@{db_host}:{db_port}/{db_name}"
+    )
+    try:
+        print("\nLoading order data from PostgreSQL...")
+        engine = create_engine(connection_url, pool_pre_ping=True)
+        try:
+            with engine.connect() as connection:
+                df = pd.read_sql(text(query), connection)
+        finally:
+            engine.dispose()
+    except Exception as error:
+        print(f"PostgreSQL unavailable; using local CSV instead: {error}")
 
-engine.dispose()
+if df is None:
+    if not orders_file.exists():
+        raise FileNotFoundError(
+            f"Processed orders file not found: {orders_file}. "
+            "Run python src\\clean_data.py first."
+        )
+    print("\nLoading order data from local CSV...")
+    df = pd.read_csv(
+        orders_file,
+        usecols=[
+            "order_id", "customer_id", "order_datetime", "order_status",
+            "order_value", "amount_paid", "coupon_discount", "shipping_fee",
+            "cod_fee", "items_count", "promised_delivery_days",
+            "actual_delivery_days",
+        ],
+        low_memory=False,
+    )
+    status = df["order_status"].astype(str).str.strip().str.lower()
+    df = df[
+        ~status.isin(["cancelled", "rto", "rto (returned to origin)"])
+        & (pd.to_numeric(df["order_value"], errors="coerce") > 0)
+    ].copy()
 
+df["order_datetime"] = pd.to_datetime(df["order_datetime"], errors="coerce")
 print(f"Eligible orders loaded: {len(df):,}")
 
 if len(df) < 100:

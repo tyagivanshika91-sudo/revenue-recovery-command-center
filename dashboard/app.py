@@ -6,7 +6,7 @@ from urllib.parse import quote_plus
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine
 
 # --------------------------------------------------
 # PAGE CONFIG
@@ -188,9 +188,9 @@ st.title("📊 Revenue Recovery Command Center")
 st.caption("Business performance  •  Returns  •  Refunds  •  Delivery  •  Customer opportunities")
 
 # --------------------------------------------------
-# DATABASE CONNECTION
+# DATABASE CONNECTION + LOCAL CSV FALLBACK
 # --------------------------------------------------
-st.sidebar.header("Database Connection")
+st.sidebar.header("Data Source")
 
 db_user = os.getenv("DB_USER", "postgres")
 db_password = os.getenv("DB_PASSWORD")
@@ -198,70 +198,101 @@ db_host = os.getenv("DB_HOST", "127.0.0.1")
 db_port = os.getenv("DB_PORT", "5432")
 db_name = os.getenv("DB_NAME", "revenue_recovery_db")
 
-if not db_password:
-    st.error(
-        "Database password not configured. Set DB_PASSWORD "
-        "as an environment variable in PowerShell before starting the app."
-    )
-    st.stop()
 
-
-@st.cache_resource
-def get_engine(user, password, host, port, database):
-    connection_url = (
-        f"postgresql+psycopg2://{quote_plus(user)}:"
-        f"{quote_plus(password)}@{host}:{port}/{database}"
-    )
-    return create_engine(connection_url, pool_pre_ping=True)
-
-
-try:
-    engine = get_engine(db_user, db_password, db_host, db_port, db_name)
-    with engine.connect() as connection:
-        connection.execute(text("SELECT 1"))
-except Exception as error:
-    st.error(f"Database connection failed: {error}")
-    st.stop()
-
-# --------------------------------------------------
-# DATA LOADING
-# --------------------------------------------------
 @st.cache_data(ttl=300)
-def load_data():
-    orders_query = """
-        SELECT
-            order_id, order_datetime, customer_id, gender, age,
-            city, state, region, city_tier, is_plus_member,
-            sale_event, device, payment_method, coupon_used,
-            coupon_discount, shipping_fee, cod_fee, items_count,
-            order_value, amount_paid, courier_partner,
-            promised_delivery_days, shipped_datetime,
-            delivered_datetime, actual_delivery_days,
-            is_late_delivery, order_status, cancel_reason
-        FROM revenue_recovery.orders
-    """
-    items_query = """
-        SELECT
-            order_id, order_item_id, product_id, category,
-            sub_category, brand, seller_id, quantity,
-            mrp, discount_pct, selling_price, item_total,
-            item_status, is_returned, review_rating,
-            return_reason, refund_mode, refund_amount
-        FROM revenue_recovery.order_items
-    """
-    orders = pd.read_sql(orders_query, engine)
-    items = pd.read_sql(items_query, engine)
-    orders["order_datetime"] = pd.to_datetime(
-        orders["order_datetime"], errors="coerce"
+def load_local_csv_data():
+    orders_file = PROJECT_ROOT / "data" / "processed" / "orders_clean.csv"
+    items_file = PROJECT_ROOT / "data" / "processed" / "order_items_clean.csv"
+
+    if not orders_file.exists() or not items_file.exists():
+        raise FileNotFoundError(
+            "Local processed CSV files were not found. Run "
+            "python src\\clean_data.py first."
+        )
+
+    local_orders = pd.read_csv(orders_file, low_memory=False)
+    local_items = pd.read_csv(items_file, low_memory=False)
+    local_orders["order_datetime"] = pd.to_datetime(
+        local_orders["order_datetime"], errors="coerce"
     )
-    return orders, items
+    for column in ["shipped_datetime", "delivered_datetime"]:
+        if column in local_orders.columns:
+            local_orders[column] = pd.to_datetime(
+                local_orders[column], errors="coerce"
+            )
+    if "return_requested_date" in local_items.columns:
+        local_items["return_requested_date"] = pd.to_datetime(
+            local_items["return_requested_date"], errors="coerce"
+        )
+    return local_orders, local_items
 
 
-try:
-    orders, items = load_data()
-except Exception as error:
-    st.error(f"Data loading failed: {error}")
-    st.stop()
+@st.cache_data(ttl=300)
+def load_database_data(connection_url):
+    # Create a short-lived engine from the configured connection URL.
+    database_engine = create_engine(connection_url, pool_pre_ping=True)
+    try:
+        orders_query = """
+            SELECT
+                order_id, order_datetime, customer_id, gender, age,
+                city, state, region, city_tier, is_plus_member,
+                sale_event, device, payment_method, coupon_used,
+                coupon_discount, shipping_fee, cod_fee, items_count,
+                order_value, amount_paid, courier_partner,
+                promised_delivery_days, shipped_datetime,
+                delivered_datetime, actual_delivery_days,
+                is_late_delivery, order_status, cancel_reason
+            FROM revenue_recovery.orders
+        """
+        items_query = """
+            SELECT
+                order_id, order_item_id, product_id, category,
+                sub_category, brand, seller_id, quantity,
+                mrp, discount_pct, selling_price, item_total,
+                item_status, is_returned, review_rating,
+                return_reason, refund_mode, refund_amount,
+                return_requested_date
+            FROM revenue_recovery.order_items
+        """
+        database_orders = pd.read_sql(orders_query, database_engine)
+        database_items = pd.read_sql(items_query, database_engine)
+        database_orders["order_datetime"] = pd.to_datetime(
+            database_orders["order_datetime"], errors="coerce"
+        )
+        database_items["return_requested_date"] = pd.to_datetime(
+            database_items["return_requested_date"], errors="coerce"
+        )
+        return database_orders, database_items
+    finally:
+        database_engine.dispose()
+
+
+if db_password:
+    try:
+        connection_url = (
+            f"postgresql+psycopg2://{quote_plus(db_user)}:"
+            f"{quote_plus(db_password)}@{db_host}:{db_port}/{db_name}"
+        )
+        orders, items = load_database_data(connection_url)
+        st.sidebar.success("Connected to PostgreSQL")
+    except Exception as database_error:
+        st.sidebar.warning(
+            "PostgreSQL connection failed. Using the local processed CSV files "
+            f"instead. Details: {database_error}"
+        )
+        try:
+            orders, items = load_local_csv_data()
+            st.sidebar.info("Data source: local processed CSV files")
+        except Exception as csv_error:
+            st.error(f"Data loading failed: {csv_error}")
+            st.stop()
+else:
+    try:
+        orders, items = load_local_csv_data()
+        st.sidebar.info("Data source: local processed CSV files")
+    except Exception as csv_error:
+        st.error(f"Data loading failed: {csv_error}")
+        st.stop()
 
 # --------------------------------------------------
 # SIDEBAR FILTERS
@@ -313,6 +344,22 @@ filtered_items = items[
     & items["order_id"].isin(filtered_orders["order_id"])
 ].copy()
 
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.retention_analytics import (
+    build_customer_lifecycle,
+    build_churn_drivers,
+    build_cohort_retention,
+    build_cohort_revenue,
+    summarize_returns,
+)
+
+# Lifecycle and cohort calculations use the full available history so that
+# dashboard date filters do not accidentally reset a customer's first purchase.
+lifecycle_data, lifecycle_summary = build_customer_lifecycle(orders, churn_days=90)
+return_summary = summarize_returns(filtered_items)
+
 if filtered_orders.empty:
     st.warning("No orders match the selected filters.")
     st.stop()
@@ -341,6 +388,25 @@ k6.metric("Recorded Refunds", f"₹{refunds / 10000000:.2f} Cr")
 st.caption(
     "Refunds are calculated from item-level records. Order value and amount "
     "paid are calculated from order-level records."
+)
+
+k7, k8, k9, k10, k11, k12 = st.columns(6)
+k7.metric("90-Day Churn Rate", f"{lifecycle_summary['churn_rate_pct']:.1f}%")
+k8.metric("90-Day Retention", f"{lifecycle_summary['retention_rate_pct']:.1f}%")
+k9.metric("Return Rate", f"{return_summary['return_rate_pct']:.1f}%")
+k10.metric(
+    "Revenue at Risk (12M)",
+    f"₹{lifecycle_summary['revenue_at_risk_12m'] / 10000000:.2f} Cr"
+)
+k11.metric("Recovered Revenue", "Not tracked")
+k12.metric("Paid Less Refunds", f"₹{(amount_paid - refunds) / 10000000:.2f} Cr")
+
+st.caption(
+    "Churn = mature customers with no eligible paid order for 90+ days as of "
+    "the latest dataset date. Revenue at Risk is a historical exposure proxy: "
+    "paid revenue in the trailing 365 days from those inactive customers; it "
+    "is not a forecast. Return rate uses returned items / delivered-or-returned "
+    "items. Realized recovered revenue is not available in the supplied data."
 )
 st.divider()
 
@@ -418,13 +484,18 @@ category_data = (
     filtered_items.groupby("category", as_index=False)
     .agg(
         total_items=("order_item_id", "count"),
+        eligible_items=(
+            "item_status",
+            lambda x: x.astype(str).str.strip().str.lower()
+            .isin(["delivered", "returned"]).sum()
+        ),
         returned_items=("is_returned", lambda x: x.eq(True).sum()),
         refund_amount=("refund_amount", "sum")
     )
 )
 category_data["return_rate_pct"] = (
     category_data["returned_items"]
-    / category_data["total_items"].replace(0, pd.NA) * 100
+    / category_data["eligible_items"].replace(0, pd.NA) * 100
 ).fillna(0)
 
 c1, c2 = st.columns(2)
@@ -621,6 +692,46 @@ if SEGMENT_FILE.exists():
                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)"
             )
             st.plotly_chart(fig, use_container_width=True)
+
+        st.subheader("Revenue Contribution by RFM Segment")
+        segment_orders = filtered_orders.merge(
+            segment_view[["customer_id", "segment"]],
+            on="customer_id",
+            how="inner",
+        )
+        segment_revenue = (
+            segment_orders.groupby("segment", as_index=False)
+            .agg(
+                customers=("customer_id", "nunique"),
+                orders=("order_id", "nunique"),
+                order_value=("order_value", "sum"),
+                amount_paid=("amount_paid", "sum"),
+            )
+            .sort_values("amount_paid", ascending=False)
+        )
+        fig = px.bar(
+            segment_revenue,
+            x="segment",
+            y="amount_paid",
+            color="segment",
+            hover_data=["customers", "orders", "order_value"],
+            title="Recorded Paid Revenue by Customer Segment",
+            labels={"segment": "RFM Segment", "amount_paid": "Amount Paid (₹)"},
+            template="plotly_dark",
+        )
+        fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+        )
+        st.plotly_chart(fig, use_container_width=True)
+        st.dataframe(
+            segment_revenue.style.format({
+                "order_value": "₹{:,.0f}",
+                "amount_paid": "₹{:,.0f}",
+            }),
+            use_container_width=True,
+            hide_index=True,
+        )
 
         st.subheader("RFM Segment Profiles")
         segment_profile = (
@@ -955,7 +1066,297 @@ except Exception as error:
     st.error(f"Could not load recovery priority data: {error}")
 
 # --------------------------------------------------
-# AI BUSINESS ANALYST ASSISTANT
+# CHURN INTELLIGENCE & WIN-BACK
+# --------------------------------------------------
+st.divider()
+st.header("🧭 Churn Intelligence & Win-Back")
+st.caption(
+    "A 90-day inactivity proxy identifies mature customers who may need "
+    "re-engagement. Group differences are descriptive associations, not causes."
+)
+
+churned_customers = lifecycle_data[
+    lifecycle_data["is_churned"]
+].copy()
+
+ci1, ci2, ci3, ci4 = st.columns(4)
+ci1.metric("Mature Customers", f"{lifecycle_summary['mature_customers']:,}")
+ci2.metric("Churn-Risk Customers", f"{lifecycle_summary['churned_customers']:,}")
+ci3.metric("Churn Rate", f"{lifecycle_summary['churn_rate_pct']:.2f}%")
+ci4.metric(
+    "Historical Revenue Exposure",
+    f"₹{lifecycle_summary['revenue_at_risk_12m']:,.0f}"
+)
+
+churn_drivers = build_churn_drivers(lifecycle_data)
+if not churn_drivers.empty:
+    st.subheader("Customer Groups with Higher Inactivity")
+    driver_view = churn_drivers.sort_values(
+        "vs_overall_pp", ascending=False
+    ).head(12).copy()
+    driver_view["group_label"] = (
+        driver_view["dimension"].astype(str) + ": " + driver_view["group"].astype(str)
+    )
+    fig = px.bar(
+        driver_view.sort_values("churn_rate_pct"),
+        x="churn_rate_pct",
+        y="group_label",
+        color="dimension",
+        orientation="h",
+        hover_data=["customers", "churned_customers", "vs_overall_pp"],
+        title="90-Day Inactivity Rate by Customer Attribute",
+        labels={
+            "churn_rate_pct": "Inactivity / Churn Proxy Rate (%)",
+            "group_label": "Customer Group",
+            "dimension": "Attribute",
+        },
+        template="plotly_dark",
+    )
+    fig.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        yaxis_title="",
+    )
+    st.plotly_chart(fig, use_container_width=True)
+    st.dataframe(
+        churn_drivers.head(25).style.format({
+            "churn_rate_pct": "{:.1f}%",
+            "vs_overall_pp": "{:+.1f} pp",
+        }),
+        use_container_width=True,
+        hide_index=True,
+    )
+else:
+    st.info("Not enough customer records to calculate descriptive churn groups.")
+
+st.subheader("Win-Back Customer List")
+st.caption(
+    "Prioritised using inactivity, historical paid revenue and purchase frequency. "
+    "This is a review queue, not a prediction that an offer will succeed."
+)
+winback_columns = [
+    "customer_id", "recency_days", "frequency", "lifetime_revenue",
+    "revenue_last_365d", "winback_priority_score", "suggested_action",
+]
+available_winback_columns = [
+    column for column in winback_columns if column in churned_customers.columns
+]
+winback = churned_customers.sort_values(
+    "winback_priority_score", ascending=False
+).head(100)[available_winback_columns].copy()
+if not winback.empty:
+    st.dataframe(
+        winback.style.format({
+            "recency_days": "{:.0f} days",
+            "lifetime_revenue": "₹{:,.0f}",
+            "revenue_last_365d": "₹{:,.0f}",
+            "winback_priority_score": "{:.1f}",
+        }),
+        use_container_width=True,
+        hide_index=True,
+    )
+    st.download_button(
+        "Download Win-Back Customer List",
+        data=winback.to_csv(index=False).encode("utf-8"),
+        file_name="winback_customer_list.csv",
+        mime="text/csv",
+    )
+else:
+    st.info("No customers currently meet the 90-day churn proxy.")
+
+# --------------------------------------------------
+# RETURNS INTELLIGENCE DEEP DIVE
+# --------------------------------------------------
+st.divider()
+st.header("↩️ Returns Intelligence")
+ri1, ri2, ri3, ri4 = st.columns(4)
+ri1.metric("Items Analysed", f"{return_summary['total_items']:,}")
+ri2.metric("Eligible Fulfilled Items", f"{return_summary['eligible_items']:,}")
+ri3.metric("Returned Items", f"{return_summary['returned_items']:,}")
+ri4.metric("Recorded Refund Value", f"₹{return_summary['refund_amount']:,.0f}")
+
+reason_data = return_summary["reasons"]
+category_return_data = return_summary["category"]
+left, right = st.columns(2)
+with left:
+    st.subheader("Return Reasons")
+    if not reason_data.empty:
+        fig = px.bar(
+            reason_data.sort_values("returned_items"),
+            x="returned_items",
+            y="return_reason",
+            orientation="h",
+            color="refund_amount",
+            title="Returned Items by Recorded Reason",
+            template="plotly_dark",
+        )
+        fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            yaxis_title="",
+        )
+        st.plotly_chart(fig, use_container_width=True)
+        st.dataframe(reason_data, use_container_width=True, hide_index=True)
+    else:
+        st.info("No recorded return reasons in the selected data.")
+with right:
+    st.subheader("Return Rate by Category")
+    if not category_return_data.empty:
+        fig = px.bar(
+            category_return_data.sort_values("return_rate_pct"),
+            x="return_rate_pct",
+            y="category",
+            orientation="h",
+            color="return_rate_pct",
+            title="Return Rate by Product Category",
+            labels={"return_rate_pct": "Return Rate (%)", "category": "Category"},
+            template="plotly_dark",
+        )
+        fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            yaxis_title="",
+        )
+        st.plotly_chart(fig, use_container_width=True)
+        st.dataframe(
+            category_return_data.style.format({
+                "return_rate_pct": "{:.2f}%",
+                "refund_amount": "₹{:,.0f}",
+            }),
+            use_container_width=True,
+            hide_index=True,
+        )
+    else:
+        st.info("No category-level return records are available.")
+
+customer_return_patterns = return_summary["customer_patterns"]
+if not customer_return_patterns.empty:
+    st.subheader("Repeat Returner Review")
+    st.caption(
+        "Customers are ranked by recorded returned item count. This is a "
+        "descriptive review list, not evidence of misuse or abuse."
+    )
+    st.dataframe(
+        customer_return_patterns.head(20).style.format({
+            "refund_amount": "₹{:,.0f}",
+        }),
+        use_container_width=True,
+        hide_index=True,
+    )
+
+if "return_requested_date" in filtered_items.columns:
+    dated_returns = filtered_items[
+        filtered_items["is_returned"].astype(str).str.lower().isin(
+            {"true", "1", "1.0", "yes"}
+        )
+    ].copy()
+    dated_returns["return_requested_date"] = pd.to_datetime(
+        dated_returns["return_requested_date"], errors="coerce"
+    )
+    dated_returns = dated_returns.dropna(subset=["return_requested_date"])
+    if not dated_returns.empty:
+        dated_returns["return_month"] = (
+            dated_returns["return_requested_date"].dt.to_period("M").astype(str)
+        )
+        return_trend = (
+            dated_returns.groupby("return_month", as_index=False)
+            .agg(
+                returned_items=("order_item_id", "count"),
+                refund_amount=("refund_amount", "sum"),
+            )
+        )
+        fig = px.line(
+            return_trend,
+            x="return_month",
+            y="returned_items",
+            markers=True,
+            title="Monthly Return Requests",
+            template="plotly_dark",
+        )
+        fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            xaxis_title="Return Request Month",
+            yaxis_title="Returned Items",
+        )
+        st.plotly_chart(fig, use_container_width=True)
+
+# --------------------------------------------------
+# RETENTION COHORTS
+# --------------------------------------------------
+st.divider()
+st.header("📅 Retention Cohorts")
+st.caption(
+    "Cohorts are assigned using each customer's first eligible paid purchase. "
+    "A customer is retained in a month when at least one eligible paid order "
+    "is recorded in that cohort-relative month."
+)
+
+cohort_matrix, cohort_sizes = build_cohort_retention(orders)
+if not cohort_matrix.empty:
+    fig = px.imshow(
+        cohort_matrix,
+        aspect="auto",
+        text_auto=True,
+        color_continuous_scale="Blues",
+        labels={
+            "x": "Months Since First Purchase",
+            "y": "Acquisition Cohort",
+            "color": "Retention (%)",
+        },
+        title="Monthly Customer Retention Heatmap",
+    )
+    fig.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        font_color="#eaf2ff",
+    )
+    st.plotly_chart(fig, use_container_width=True)
+    st.subheader("Cohort Sizes")
+    st.dataframe(cohort_sizes, use_container_width=True, hide_index=True)
+
+    cohort_revenue = build_cohort_revenue(orders)
+    if not cohort_revenue.empty:
+        st.subheader("Revenue by Acquisition Cohort")
+        revenue_fig = px.imshow(
+            cohort_revenue,
+            aspect="auto",
+            color_continuous_scale="Viridis",
+            labels={
+                "x": "Months Since First Purchase",
+                "y": "Acquisition Cohort",
+                "color": "Paid Revenue (₹)",
+            },
+            title="Recorded Paid Revenue by Cohort and Cohort Month",
+        )
+        revenue_fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            font_color="#eaf2ff",
+        )
+        st.plotly_chart(revenue_fig, use_container_width=True)
+        st.download_button(
+            "Download Cohort Revenue Matrix",
+            data=cohort_revenue.to_csv().encode("utf-8"),
+            file_name="cohort_revenue_matrix.csv",
+            mime="text/csv",
+        )
+
+    st.download_button(
+        "Download Cohort Retention Matrix",
+        data=cohort_matrix.to_csv().encode("utf-8"),
+        file_name="cohort_retention_matrix.csv",
+        mime="text/csv",
+    )
+else:
+    st.info("Cohort retention cannot be calculated from the available paid-order data.")
+
+st.caption(
+    "Lifecycle, churn and cohort metrics use full customer history. "
+    "Transaction filters above apply to the executive and returns analysis, "
+    "but do not truncate customer histories used for lifecycle calculations."
+)
+
+# --------------------------------------------------
+# BUSINESS ANALYST ASSISTANT
 # --------------------------------------------------
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
