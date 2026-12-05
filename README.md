@@ -1,270 +1,386 @@
-# Revenue Recovery Command Center
-### Churn, Returns, Retention & Revenue Exposure Analytics
+# 📊 Revenue Recovery Command Center
+### E-Commerce Analytics | Customer Retention | Churn Intelligence | Revenue Recovery
 
-An end-to-end e-commerce business analytics project built with Python, SQL, PostgreSQL and Streamlit. The application explores revenue performance, customer behaviour, returns, delivery operations, customer inactivity and retention cohorts.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white" />
+  <img src="https://img.shields.io/badge/SQL-Analytics-4479A1?logo=postgresql&logoColor=white" />
+  <img src="https://img.shields.io/badge/Machine%20Learning-Scikit--learn-orange?logo=scikitlearn&logoColor=white" />
+  <img src="https://img.shields.io/badge/Tests-4%20Passed-success?logo=pytest&logoColor=white" />
+</p>
 
-**Developer:** Vanshika Tyagi  
-**GitHub:** https://github.com/tyagivanshika91-sudo/revenue-recovery-command-center
+<p align="center">
+  An end-to-end e-commerce analytics solution that transforms transactional data into actionable business insights.
+</p>
+
+<p align="center">
+  <b>Developed by Vanshika Tyagi</b>
+</p>
 
 ---
 
-## Project Overview
+## Overview
 
-The Revenue Recovery Command Center is designed to help business teams investigate where revenue is being lost or placed at risk, understand customer inactivity, analyse product returns and prioritise customer re-engagement.
+The **Revenue Recovery Command Center** is an interactive business analytics platform designed to help e-commerce teams understand revenue exposure, customer inactivity, product returns, delivery performance and customer retention.
 
-The dashboard combines descriptive business analytics with exploratory machine-learning workflows. It is an analytical decision-support demo; it does not establish causation or guarantee revenue recovery.
+It brings together SQL-based analysis, Python data processing, exploratory machine learning and interactive Streamlit visualisations in one application.
 
-## Current Capabilities
+Rather than simply reporting what happened, the project focuses on helping analysts investigate:
 
-### Executive and Revenue Analytics
-- Order, customer and average-order-value KPIs.
-- Monthly order value and amount-paid trends.
+- Where is revenue potentially being lost?
+- Which customers have become inactive?
+- Which customer segments contribute the most revenue?
+- What patterns are visible in product returns?
+- How well are customers being retained?
+- Which customers should receive priority for re-engagement?
+
+The platform is a decision-support and analytical demonstration. Its scores and metrics are not guaranteed financial outcomes or causal predictions.
+---
+
+## Dashboard Preview
+
+### Executive Overview
+![Dashboard Overview](assets/dashboard-overview.png)
+
+### Monthly Revenue Performance
+![Monthly Revenue Performance](assets/monthly-revenue-performance.png)
+
+### Customer Retention & Churn
+![Customer Retention and Churn](assets/customer-retention-churn.png)
+
+### Returns, Recovery & Fraud Analytics
+![Returns Recovery and Fraud](assets/returns-recovery-fraud.png)
+
+---
+
+## Key Features
+
+### 1. Executive Revenue Analytics
+- Total orders, customers and average order value.
+- Monthly order value and payment trends.
 - Order status and payment method distribution.
-- Customer-level order value versus amount-paid gap.
-- Revenue contribution by RFM customer segment.
+- Customer-level order value versus amount-paid analysis.
+- Revenue contribution across customer segments.
 
-### Returns Intelligence
-- Return rate based on returned items divided by fulfilled items.
-- Refund amount by product category.
-- Recorded return-reason breakdown.
-- Monthly return-request trend.
-- Category-level return rate.
-
-### Customer Segmentation
+### 2. Customer Segmentation
 - Recency, Frequency and Monetary (RFM) analysis.
-- K-Means customer clustering.
-- Business-friendly segment labels.
-- Segment profiles and customer explorer.
+- K-Means clustering.
+- Business-friendly customer segment labels.
+- Segment-level profiles and customer exploration.
+- Revenue contribution by customer group.
 
-### Churn Intelligence and Win-Back
-- 90-day customer inactivity / churn proxy.
-- Mature-customer denominator to avoid counting newly acquired customers as churned.
-- Descriptive churn-rate comparisons by available customer attributes.
+### 3. Churn Intelligence
+- 90-day customer inactivity analysis.
+- Mature-customer eligibility filtering.
+- Customer inactivity comparisons across available attributes.
 - Historical revenue exposure associated with inactive customers.
-- Prioritised win-back review list with transparent heuristic scoring.
+- Customer-level churn analysis.
 
-### Retention Cohorts
-- Monthly acquisition cohorts based on first eligible paid order.
-- Month-wise customer retention matrix.
-- Retention heatmap and cohort-size table.
-- CSV export of the cohort matrix.
+### 4. Customer Retention Analytics
+- Monthly acquisition cohorts.
+- Cohort creation using the first eligible paid order.
+- Month-wise customer retention calculations.
+- Retention heatmap and cohort-size analysis.
+- Cohort retention and revenue exports.
 
-### Operational and Recovery Analysis
-- Delivery performance and late-delivery analysis.
-- Isolation Forest order anomaly detection.
-- Explainable RFM-based customer recovery priority.
-- Rule-based Business Analyst Assistant for supported data questions.
+### 5. Returns Intelligence
+- Item-level return-rate analysis.
+- Refund amount by product category.
+- Return reason distribution.
+- Monthly return-request trends.
+- Category-level return analysis.
+
+### 6. Recovery Priority Engine
+- Explainable RFM-based recovery scoring.
+- High, Medium and Low priority classification.
+- Customer re-engagement review list.
+- Transparent heuristic-based prioritisation.
+
+### 7. Operational Analytics
+- Delivery performance monitoring.
+- Late-delivery analysis.
+- Isolation Forest-based anomaly detection.
+- Business Analyst Assistant for supported data questions.
 
 ---
 
-## Dataset Profile
+## Dataset Overview
 
-The project archive includes a 56-column e-commerce order-item dataset.
+The project uses an e-commerce transactional dataset with 56 columns.
 
-| Dataset attribute | Observed value |
+| Dataset attribute | Value |
 |---|---:|
 | Order-item records | 165,157 |
 | Unique orders | 90,000 |
-| Unique customers in raw data | 19,892 |
+| Unique customers | 19,892 |
 | Unique products | 1,799 |
-| Data coverage | 2024-01-01 to 2026-09-30 |
+| Data coverage | Jan 2024 – Sep 2026 |
 
-The dataset contains order timestamps, customer identifiers, payment values, product categories, delivery information, item return flags, return reasons and refund amounts.
+The dataset includes customer information, order timestamps, product categories, payment values, delivery details, return flags, return reasons and refund amounts.
 
-### Observed lifecycle snapshot
+### Customer Lifecycle Snapshot
 
-Using the definitions in `docs/metric_definitions.md` and the dataset end date of 30 September 2026:
+The following results were calculated using the documented lifecycle definitions and a dataset end date of September 30, 2026.
 
 | Metric | Observed result |
 |---|---:|
 | Eligible customers | 19,593 |
-| Mature customers for 90-day churn measurement | 17,654 |
+| Mature customers | 17,654 |
 | Customers inactive for 90+ days | 12,600 |
-| 90-day churn proxy rate | 71.37% |
+| 90-day churn proxy | 71.37% |
 | 90-day retention snapshot | 28.63% |
-| Fulfilled items used in return-rate denominator | 156,304 |
+| Fulfilled items | 156,304 |
 | Returned items | 20,843 |
 | Return rate | 13.33% |
 | Recorded refund amount | ₹4,33,97,978 |
-| Historical revenue exposure (trailing 365 days) | ₹9,87,02,644 |
+| Historical revenue exposure (12M) | ₹9,87,02,644 |
 
-These are descriptive results from the supplied dataset and the documented proxy definitions. They are not forecasts or verified real-world business outcomes.
+These are descriptive dataset results, not forecasts or verified business outcomes.
 
-The cleaned data pipeline creates:
-- `data/processed/orders_clean.csv` — one row per order.
-- `data/processed/order_items_clean.csv` — item-level rows.
-
-Raw and processed datasets are excluded from Git tracking by `.gitignore`. Confirm data licensing and permission before sharing any customer-level or source data.
+---
 
 ## Important Metric Definitions
 
-See [`docs/metric_definitions.md`](docs/metric_definitions.md) for complete definitions.
-
 | Metric | Definition |
 |---|---|
-| Churn proxy | Mature customers with no eligible paid order in the last 90+ days, divided by mature customers |
-| 90-day retention | 100% minus the 90-day churn proxy rate |
+| Churn proxy | Mature customers with no eligible paid order in the last 90+ days divided by mature customers |
+| Retention rate | 100% minus the 90-day churn proxy rate |
 | Return rate | Returned item rows divided by delivered-or-returned item rows |
-| Revenue at Risk (12M) | Trailing-365-day paid revenue associated with customers classified as churned |
-| Cohort retention | Customers in a cohort with an eligible paid order in a cohort-relative month, divided by cohort size |
-| Recovered revenue | Not calculated; no win-back campaign or recovered-payment outcome data is available |
+| Revenue at Risk | Trailing-365-day paid revenue associated with customers classified as churned |
+| Cohort retention | Customers active in a cohort-relative month divided by the original cohort size |
+| Recovered revenue | Not calculated because campaign outcome data is unavailable |
 
-**Interpretation safeguards**
-- The churn measure is an inactivity proxy, not an observed churn label.
-- Churn-driver charts show descriptive associations, not causes.
-- Revenue at Risk is historical revenue exposure, not a forecast or guaranteed loss.
-- Win-back scores prioritise analyst review; they do not predict offer conversion.
-- Anomaly flags indicate unusual patterns, not confirmed fraud.
-- The unpaid value gap is not confirmed recoverable revenue.
+**Analytical safeguards**
+
+- Inactivity is used as a churn proxy, not an observed churn label.
+- Churn-driver comparisons indicate associations, not causes.
+- Revenue at Risk represents historical revenue exposure, not a forecast.
+- Recovery priority scores support analyst review; they do not predict conversion.
+- Anomaly flags identify unusual patterns, not confirmed fraud.
+- An unpaid value gap is not necessarily recoverable revenue.
+
+For detailed definitions, see [`docs/metric_definitions.md`](docs/metric_definitions.md).
 
 ---
 
 ## Technology Stack
 
-- Python, Pandas, NumPy
-- Streamlit
-- Plotly
-- Scikit-learn (K-Means, Isolation Forest)
-- PostgreSQL, SQLAlchemy, Psycopg2
-- Joblib
-- Pytest
+| Category | Technologies |
+|---|---|
+| Programming | Python |
+| Data Analysis | Pandas, NumPy |
+| Visualisation | Plotly |
+| Dashboard | Streamlit |
+| Machine Learning | Scikit-learn |
+| Database | PostgreSQL |
+| Database Connectivity | SQLAlchemy, Psycopg2 |
+| Model Persistence | Joblib |
+| Testing | Pytest |
+| Query Language | SQL |
 
-## Project Structure
+---
+
+## Project Architecture
 
 ```text
 revenue-recovery-command-center/
+│
 ├── dashboard/
 │   └── app.py
+│
 ├── data/
 │   ├── raw/
 │   └── processed/
+│
 ├── docs/
 │   └── metric_definitions.md
+│
 ├── models/
 │   ├── anomaly_detection.py
 │   ├── customer_segmentation.py
 │   └── recovery_priority.py
-├── outputs/
+│
+├── outputs/                 # Generated locally
+│
 ├── sql/
-│   ├── 01_create_schema.sql
 │   ├── 02_business_analysis.sql
 │   └── 03_customer_lifecycle.sql
+│
 ├── src/
 │   ├── business_analysis.py
 │   ├── business_analyst_assistant.py
 │   ├── clean_data.py
 │   ├── load_to_postgres.py
-│   └── retention_analytics.py
+│   ├── 01_create_schema.sql
+│   ├── retention_analytics.py
+│   └── run_lifecycle_analysis.py
+│
 ├── tests/
 │   └── test_retention_analytics.py
-├── README.md
-└── requirements.txt
+│
+├── index.html
+├── requirements.txt
+└── README.md
 ```
 
-## Setup on Windows
+---
 
-### 1. Create and activate a virtual environment
+## Getting Started
+
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/tyagivanshika91-sudo/revenue-recovery-command-center.git
+
+cd revenue-recovery-command-center
+```
+
+### 2. Create a virtual environment
 
 ```powershell
 python -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 2. Install dependencies
+### 3. Install dependencies
 
 ```powershell
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 3. Prepare processed data
+### 4. Prepare the dataset
 
-If processed CSV files are not present, run:
+Place the permitted source dataset in the expected raw-data directory.
+
+If processed files are not available, run:
 
 ```powershell
 python src/clean_data.py
 ```
 
-### 4. Generate customer analytics outputs
+This generates the processed CSV files used by the application.
 
-The following scripts support PostgreSQL when configured and otherwise use the processed local CSV data:
+### 5. Generate analytics outputs
 
 ```powershell
 python models/customer_segmentation.py
+
 python models/anomaly_detection.py
+
 python models/recovery_priority.py
-python src/run_lifecycle_analysis.py
+
+python -m src.run_lifecycle_analysis
 ```
 
-### 5. Run the dashboard using local CSV files
-
-PostgreSQL is optional for viewing the dashboard. If `DB_PASSWORD` is not set, the app reads the processed CSV files:
+### 6. Launch the dashboard
 
 ```powershell
 streamlit run dashboard/app.py
 ```
 
-If PostgreSQL credentials are configured, the app tries PostgreSQL first and falls back to the local processed CSV files if the connection fails.
+The dashboard supports local processed CSV files. PostgreSQL is optional for local dashboard usage.
 
-### Optional: PostgreSQL setup
+### Optional: PostgreSQL Configuration
 
-1. Create a PostgreSQL database named `revenue_recovery_db`.
-2. Run the schema:
+1. Create a database named `revenue_recovery_db`.
+2. Execute the schema:
 
 ```powershell
-psql -U postgres -d revenue_recovery_db -f sql/01_create_schema.sql
+psql -U postgres -d revenue_recovery_db -f src/01_create_schema.sql
 ```
 
-3. Load the processed data:
+3. Load the processed dataset:
 
 ```powershell
 python src/load_to_postgres.py
 ```
 
-4. Set the password and start the dashboard:
+4. Configure the database password:
 
 ```powershell
 $env:DB_PASSWORD = Read-Host "Enter PostgreSQL password"
+```
+
+5. Launch the application:
+
+```powershell
 streamlit run dashboard/app.py
 ```
 
-The dashboard and model scripts can use local processed CSV files, while PostgreSQL remains available as an optional data source.
+When configured, the application attempts PostgreSQL first and can fall back to local CSV files if the database connection fails.
 
 ---
 
-## SQL Analysis
+## SQL Analytics
 
-SQL scripts are located in `sql/`:
+SQL analysis scripts are maintained in the `sql/` directory.
 
-- `01_create_schema.sql` — PostgreSQL schema and indexes.
-- `02_business_analysis.sql` — revenue, order status, refunds, delivery and customer value-gap queries.
-- `03_customer_lifecycle.sql` — 90-day churn proxy, return rate, cohort retention and historical revenue exposure.
+- `02_business_analysis.sql` — business, revenue, refund and operational analysis.
+- `03_customer_lifecycle.sql` — customer inactivity, churn proxy, returns, cohort retention and historical revenue exposure.
+
+The database schema is maintained separately in `src/01_create_schema.sql`.
+
+---
 
 ## Testing
 
-Run the analytics unit tests:
+The project includes automated unit tests for customer lifecycle analytics.
+
+Run:
 
 ```powershell
 python -m pytest -q
 ```
 
-Tests cover:
-- Mature-customer churn calculation.
-- Cohort retention and cohort revenue calculations.
-- Return-rate denominator and refund aggregation.
+**Latest local test result:** 4 passed.
 
-## AI / Business Analyst Assistant
-
-The current assistant is **rule-based**, not an external LLM. It responds to a set of supported business questions using the loaded data and saved analysis outputs. The dashboard does not require an AI API key.
-
-## Current Limitations and Next Improvements
-
-- Add campaign tracking to measure actual win-back conversion and recovered revenue.
-- Validate churn thresholds with business context and longer observation windows.
-- Add model validation and monitoring if a supervised churn model is introduced.
-- Add local-CSV training support to the segmentation and anomaly scripts.
-- Add a documented dataset source and licensing statement.
-- Add dashboard screenshots and a recorded product walkthrough.
+Coverage includes:
+- Mature-customer churn calculations.
+- Cohort retention calculations.
+- Cohort revenue calculations.
+- Return-rate and refund aggregation.
 
 ---
 
-**Built as a Data Analytics portfolio project demonstrating SQL, Python, customer analytics, returns analysis, cohort retention and business storytelling.**
+## Business Analyst Assistant
+
+The dashboard includes a rule-based Business Analyst Assistant for a supported set of questions about the loaded business data.
+
+It does not use an external LLM API and does not require an AI API key.
+
+---
+
+## Current Limitations
+
+- Campaign tracking is not yet available to calculate actual recovered revenue.
+- Churn thresholds require further business validation.
+- Current churn analysis is descriptive rather than predictive.
+- Model validation and monitoring can be expanded.
+- Dataset licensing and source documentation should be maintained.
+- Dashboard screenshots and a recorded product walkthrough can be added to the repository.
+
+---
+
+## Future Enhancements
+
+- Win-back campaign tracking and conversion measurement.
+- Customer-level retention monitoring.
+- More advanced predictive churn modelling with validation.
+- Automated business insight generation.
+- Additional customer and product performance analytics.
+- Improved deployment and monitoring.
+
+---
+
+## Repository
+
+**GitHub:**  
+https://github.com/tyagivanshika91-sudo/revenue-recovery-command-center
+
+---
+
+<p align="center">
+  <b>Built by Vanshika Tyagi</b><br/>
+  Data Analytics | Python | SQL | Business Intelligence
+</p>
