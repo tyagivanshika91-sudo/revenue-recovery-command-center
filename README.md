@@ -1,4 +1,4 @@
-﻿# ðŸ“Š Revenue Recovery Command Center
+﻿# Revenue Recovery Command Center
 ### E-Commerce Analytics | Customer Retention | Churn Intelligence | Revenue Recovery
 
 <p align="center">
@@ -112,7 +112,7 @@ The project uses an e-commerce transactional dataset with 56 columns.
 | Unique orders | 90,000 |
 | Unique customers | 19,892 |
 | Unique products | 1,799 |
-| Data coverage | Jan 2024 â€“ Sep 2026 |
+| Data coverage | Jan 2024 to Sep 2026 |
 
 The dataset includes customer information, order timestamps, product categories, payment values, delivery details, return flags, return reasons and refund amounts.
 
@@ -130,8 +130,8 @@ The following results were calculated using the documented lifecycle definitions
 | Fulfilled items | 156,304 |
 | Returned items | 20,843 |
 | Return rate | 13.33% |
-| Recorded refund amount | â‚¹4,33,97,978 |
-| Historical revenue exposure (12M) | â‚¹9,87,02,644 |
+| Recorded refund amount | INR 4,33,97,978 |
+| Historical revenue exposure (12M) | INR 9,87,02,644 |
 
 These are descriptive dataset results, not forecasts or verified business outcomes.
 
@@ -382,4 +382,3 @@ https://github.com/tyagivanshika91-sudo/revenue-recovery-command-center
   <b>Built by Vanshika Tyagi</b><br/>
   Data Analytics | Python | SQL | Business Intelligence
 </p>
-
