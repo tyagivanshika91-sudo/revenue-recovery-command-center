@@ -48,8 +48,6 @@ The platform is a decision-support and analytical demonstration. Its scores and 
 ### Customer Retention & Churn
 ![Customer Retention and Churn](assets/customer-retention-churn.png)
 
-### Returns, Recovery & Fraud Analytics
-![Returns Recovery and Fraud](assets/returns-recovery-fraud.png)
 
 ---
 
