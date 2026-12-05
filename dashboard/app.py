@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 from pathlib import Path
 from urllib.parse import quote_plus
@@ -184,8 +184,8 @@ h1 {
 </style>
 """, unsafe_allow_html=True)
 
-st.title("📊 Revenue Recovery Command Center")
-st.caption("Business performance  •  Returns  •  Refunds  •  Delivery  •  Customer opportunities")
+st.title("Revenue Recovery Command Center")
+st.caption("E-commerce Data Analytics  |  Revenue  |  Retention  |  Returns  |  Customer Insights")
 
 # --------------------------------------------------
 # DATABASE CONNECTION + LOCAL CSV FALLBACK
@@ -440,7 +440,7 @@ fig.update_layout(
     paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
     legend_title_text=""
 )
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width='stretch')
 
 # --------------------------------------------------
 # ORDER STATUS AND PAYMENT
@@ -457,7 +457,7 @@ with left:
         template="plotly_dark"
     )
     fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", font_color="#eaf2ff")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
 with right:
     st.subheader("Payment Method Distribution")
@@ -473,7 +473,7 @@ with right:
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         showlegend=False, font_color="#eaf2ff"
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
 # --------------------------------------------------
 # CATEGORY ANALYSIS
@@ -511,7 +511,7 @@ with c1:
         xaxis_tickangle=-35, paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)", font_color="#eaf2ff"
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 with c2:
     fig = px.bar(
         category_data.sort_values("return_rate_pct", ascending=False),
@@ -524,11 +524,11 @@ with c2:
         xaxis_tickangle=-35, paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)", font_color="#eaf2ff"
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
 st.dataframe(
     category_data.sort_values("refund_amount", ascending=False),
-    use_container_width=True, hide_index=True
+    width='stretch', hide_index=True
 )
 
 # --------------------------------------------------
@@ -566,14 +566,14 @@ if not delivery_data.empty:
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font_color="#eaf2ff"
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 else:
     st.info("No delivery records available for the selected filters.")
 
 # --------------------------------------------------
 # RETURN REASONS
 # --------------------------------------------------
-st.subheader("↩️ Return Reasons")
+st.subheader("Return Reasons")
 return_reasons = (
     filtered_items[filtered_items["is_returned"].eq(True)]
     .groupby("return_reason", as_index=False)
@@ -593,8 +593,8 @@ if not return_reasons.empty:
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font_color="#eaf2ff"
     )
-    st.plotly_chart(fig, use_container_width=True)
-    st.dataframe(return_reasons, use_container_width=True, hide_index=True)
+    st.plotly_chart(fig, width='stretch')
+    st.dataframe(return_reasons, width='stretch', hide_index=True)
 
 # --------------------------------------------------
 # CUSTOMER OPPORTUNITY ANALYSIS
@@ -625,7 +625,7 @@ st.dataframe(
         "total_amount_paid": "₹{:,.2f}",
         "unpaid_value_gap": "₹{:,.2f}"
     }),
-    use_container_width=True, hide_index=True
+    width='stretch', hide_index=True
 )
 
 # --------------------------------------------------
@@ -682,7 +682,7 @@ if SEGMENT_FILE.exists():
                 hole=0.48, title="Customer Distribution", template="plotly_dark"
             )
             fig.update_layout(paper_bgcolor="rgba(0,0,0,0)")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
         with c2:
             fig = px.bar(
                 distribution, x="Segment", y="Customers", color="Segment",
@@ -691,7 +691,7 @@ if SEGMENT_FILE.exists():
             fig.update_layout(
                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)"
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         st.subheader("Revenue Contribution by RFM Segment")
         segment_orders = filtered_orders.merge(
@@ -723,13 +723,13 @@ if SEGMENT_FILE.exists():
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
         st.dataframe(
             segment_revenue.style.format({
                 "order_value": "₹{:,.0f}",
                 "amount_paid": "₹{:,.0f}",
             }),
-            use_container_width=True,
+            width='stretch',
             hide_index=True,
         )
 
@@ -749,7 +749,7 @@ if SEGMENT_FILE.exists():
                 "avg_frequency": "{:.2f}",
                 "avg_monetary": "₹{:,.2f}"
             }),
-            use_container_width=True, hide_index=True
+            width='stretch', hide_index=True
         )
 
         st.subheader("Customer Behaviour Analysis")
@@ -763,7 +763,7 @@ if SEGMENT_FILE.exists():
             xaxis_title="Recency (Days)", yaxis_title="Purchase Frequency",
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)"
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
 
         fig = px.bar(
             segment_profile.sort_values("avg_monetary", ascending=False),
@@ -776,7 +776,7 @@ if SEGMENT_FILE.exists():
         fig.update_layout(
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)"
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
 
         st.subheader("Customer Segment Explorer")
         selected_segment = st.selectbox(
@@ -806,7 +806,7 @@ if SEGMENT_FILE.exists():
                 "frequency": "{:.0f}",
                 "monetary": "₹{:,.2f}"
             }),
-            use_container_width=True, hide_index=True
+            width='stretch', hide_index=True
         )
         st.caption(
             "RFM definitions: Recency = days since last purchase; Frequency = "
@@ -884,7 +884,7 @@ else:
                 hole=0.55, title="Order Distribution", template="plotly_dark"
             )
             fig.update_layout(paper_bgcolor="rgba(0,0,0,0)")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
         with col2:
             fig = px.bar(
                 distribution, x="Order Type", y="Orders", color="Order Type",
@@ -894,7 +894,7 @@ else:
             fig.update_layout(
                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)"
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         if "anomaly_score" in anomaly_view.columns:
             st.subheader("Anomaly Score Distribution")
@@ -906,7 +906,7 @@ else:
             fig.update_layout(
                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)"
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         if not anomaly_only.empty:
             st.subheader("Unusual Order Explorer")
@@ -936,14 +936,14 @@ else:
                 fig.update_layout(
                     paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)"
                 )
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width='stretch')
             if display_columns:
                 sort_cols = ["anomaly_score"] if "anomaly_score" in display_columns else display_columns[:1]
                 st.dataframe(
                     anomaly_only[display_columns].sort_values(
                         sort_cols, ascending=False
                     ),
-                    use_container_width=True, hide_index=True
+                    width='stretch', hide_index=True
                 )
         st.caption(
             "Method: Isolation Forest. The model flags unusual patterns based on "
@@ -1001,7 +1001,7 @@ try:
                 hole=0.45, title="Customer Priority Mix", template="plotly_dark"
             )
             fig.update_layout(paper_bgcolor="rgba(0,0,0,0)")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
         with col2:
             fig = px.bar(
                 distribution, x="Priority", y="Customers", color="Priority",
@@ -1010,7 +1010,7 @@ try:
             fig.update_layout(
                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)"
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         st.subheader("Priority Score Analysis")
         fig = px.histogram(
@@ -1021,7 +1021,7 @@ try:
         fig.update_layout(
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)"
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
 
         st.subheader("Customer Recovery Priority Explorer")
         selected_priority = st.multiselect(
@@ -1044,7 +1044,7 @@ try:
             "priority_score", ascending=False
         )
         st.dataframe(
-            filtered_priority, use_container_width=True, hide_index=True
+            filtered_priority, width='stretch', hide_index=True
         )
         st.download_button(
             "Download Recovery Priority Data",
@@ -1069,7 +1069,7 @@ except Exception as error:
 # CHURN INTELLIGENCE & WIN-BACK
 # --------------------------------------------------
 st.divider()
-st.header("🧭 Churn Intelligence & Win-Back")
+st.header("ðŸ§­ Churn Intelligence & Win-Back")
 st.caption(
     "A 90-day inactivity proxy identifies mature customers who may need "
     "re-engagement. Group differences are descriptive associations, not causes."
@@ -1117,13 +1117,13 @@ if not churn_drivers.empty:
         plot_bgcolor="rgba(0,0,0,0)",
         yaxis_title="",
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
     st.dataframe(
         churn_drivers.head(25).style.format({
             "churn_rate_pct": "{:.1f}%",
             "vs_overall_pp": "{:+.1f} pp",
         }),
-        use_container_width=True,
+        width='stretch',
         hide_index=True,
     )
 else:
@@ -1152,7 +1152,7 @@ if not winback.empty:
             "revenue_last_365d": "₹{:,.0f}",
             "winback_priority_score": "{:.1f}",
         }),
-        use_container_width=True,
+        width='stretch',
         hide_index=True,
     )
     st.download_button(
@@ -1168,7 +1168,7 @@ else:
 # RETURNS INTELLIGENCE DEEP DIVE
 # --------------------------------------------------
 st.divider()
-st.header("↩️ Returns Intelligence")
+st.header("Returns Intelligence")
 ri1, ri2, ri3, ri4 = st.columns(4)
 ri1.metric("Items Analysed", f"{return_summary['total_items']:,}")
 ri2.metric("Eligible Fulfilled Items", f"{return_summary['eligible_items']:,}")
@@ -1195,8 +1195,8 @@ with left:
             plot_bgcolor="rgba(0,0,0,0)",
             yaxis_title="",
         )
-        st.plotly_chart(fig, use_container_width=True)
-        st.dataframe(reason_data, use_container_width=True, hide_index=True)
+        st.plotly_chart(fig, width='stretch')
+        st.dataframe(reason_data, width='stretch', hide_index=True)
     else:
         st.info("No recorded return reasons in the selected data.")
 with right:
@@ -1217,13 +1217,13 @@ with right:
             plot_bgcolor="rgba(0,0,0,0)",
             yaxis_title="",
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
         st.dataframe(
             category_return_data.style.format({
                 "return_rate_pct": "{:.2f}%",
                 "refund_amount": "₹{:,.0f}",
             }),
-            use_container_width=True,
+            width='stretch',
             hide_index=True,
         )
     else:
@@ -1240,7 +1240,7 @@ if not customer_return_patterns.empty:
         customer_return_patterns.head(20).style.format({
             "refund_amount": "₹{:,.0f}",
         }),
-        use_container_width=True,
+        width='stretch',
         hide_index=True,
     )
 
@@ -1279,7 +1279,7 @@ if "return_requested_date" in filtered_items.columns:
             xaxis_title="Return Request Month",
             yaxis_title="Returned Items",
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
 
 # --------------------------------------------------
 # RETENTION COHORTS
@@ -1310,9 +1310,9 @@ if not cohort_matrix.empty:
         paper_bgcolor="rgba(0,0,0,0)",
         font_color="#eaf2ff",
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
     st.subheader("Cohort Sizes")
-    st.dataframe(cohort_sizes, use_container_width=True, hide_index=True)
+    st.dataframe(cohort_sizes, width='stretch', hide_index=True)
 
     cohort_revenue = build_cohort_revenue(orders)
     if not cohort_revenue.empty:
@@ -1332,7 +1332,7 @@ if not cohort_matrix.empty:
             paper_bgcolor="rgba(0,0,0,0)",
             font_color="#eaf2ff",
         )
-        st.plotly_chart(revenue_fig, use_container_width=True)
+        st.plotly_chart(revenue_fig, width='stretch')
         st.download_button(
             "Download Cohort Revenue Matrix",
             data=cohort_revenue.to_csv().encode("utf-8"),
@@ -1356,16 +1356,16 @@ st.caption(
 )
 
 # --------------------------------------------------
-# BUSINESS ANALYST ASSISTANT
+# Analytics Insights Assistant
 # --------------------------------------------------
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 try:
-    from src.business_analyst_assistant import render_business_analyst_assistant
+    from src.analytics_insights_assistant import render_analytics_insights_assistant
 
     st.divider()
-    render_business_analyst_assistant(
+    render_analytics_insights_assistant(
         orders=orders,
         items=items,
         filtered_orders=filtered_orders,
@@ -1373,8 +1373,8 @@ try:
     )
 except Exception as error:
     st.error(
-        "Business Analyst Assistant could not be loaded. "
-        "Check src/business_analyst_assistant.py. "
+        "Analytics Insights Assistant could not be loaded. "
+        "Check src/analytics_insights_assistant.py. "
         f"Details: {error}"
     )
 
@@ -1388,3 +1388,5 @@ st.caption(
 st.caption(
     "Data refresh: cached for 5 minutes. Use Refresh in the Streamlit menu to reload."
 )
+
+

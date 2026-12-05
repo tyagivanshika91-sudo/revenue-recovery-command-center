@@ -1,4 +1,4 @@
-"""Customer lifecycle, churn, returns and cohort analytics.
+﻿"""Customer lifecycle, churn, returns and cohort analytics.
 
 All metrics are descriptive and use explicit, documented definitions.
 No synthetic churn labels or inferred return reasons are created here.
@@ -103,7 +103,10 @@ def build_customer_lifecycle(
             .groupby("customer_id", as_index=False)
             .tail(1)[["customer_id"] + attribute_columns]
         )
-        agg = agg.merge(latest, on="customer_id", how="left")
+        latest = (
+    data.groupby("customer_id", sort=False)
+    .tail(1)[["customer_id"] + attribute_columns]
+)
 
     mature = agg[agg["is_mature_customer"]]
     mature_count = int(mature["customer_id"].nunique())
@@ -125,28 +128,41 @@ def build_customer_lifecycle(
         "at_risk_days": at_risk_days,
     }
 
-    # Priority is a transparent ranking heuristic for win-back review,
-    # not a prediction of customer response or realized recovery.
+    
+    # Transparent win-back ranking heuristic.
+    # This score prioritises customers for review; it is not a
+    # prediction of campaign response or recovered revenue.
     for col in ["recency_days", "lifetime_revenue", "frequency"]:
         rank = agg[col].rank(pct=True) * 100
         agg[f"{col}_score"] = rank.fillna(0)
+
     agg["winback_priority_score"] = (
         0.50 * agg["recency_days_score"]
         + 0.30 * agg["lifetime_revenue_score"]
         + 0.20 * agg["frequency_score"]
     ).round(2)
 
-    high_value_cutoff = agg["lifetime_revenue"].quantile(0.75)
+    # Calculate the high-value threshold using churned customers only.
+    churned_customers = agg[agg["is_churned"]]
+    high_value_cutoff = (
+        churned_customers["lifetime_revenue"].quantile(0.75)
+        if not churned_customers.empty
+        else float("inf")
+    )
+
     def recovery_action(row):
-        if row["is_churned"] and row["lifetime_revenue"] >= high_value_cutoff:
+        if not row["is_churned"]:
+            if row["lifecycle_status"] == "At Risk":
+                return "Early engagement message"
+            return "Continue regular engagement"
+
+        if row["lifetime_revenue"] >= high_value_cutoff:
             return "Personalised high-value win-back offer"
-        if row["is_churned"] and row["frequency"] >= 2:
+
+        if row["frequency"] >= 2:
             return "Loyalty or repeat-purchase incentive"
-        if row["is_churned"]:
-            return "Low-cost reactivation reminder"
-        if row["lifecycle_status"] == "At Risk":
-            return "Early engagement message"
-        return "Continue regular engagement"
+
+        return "Low-cost reactivation reminder"
 
     agg["suggested_action"] = agg.apply(recovery_action, axis=1)
 
@@ -363,3 +379,4 @@ def summarize_returns(items: pd.DataFrame) -> dict:
         if not category.empty else category,
         "customer_patterns": customer_patterns,
     }
+

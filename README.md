@@ -1,4 +1,4 @@
-# 📊 Revenue Recovery Command Center
+﻿# ðŸ“Š Revenue Recovery Command Center
 ### E-Commerce Analytics | Customer Retention | Churn Intelligence | Revenue Recovery
 
 <p align="center">
@@ -21,7 +21,7 @@
 
 ## Overview
 
-The **Revenue Recovery Command Center** is an interactive business analytics platform designed to help e-commerce teams understand revenue exposure, customer inactivity, product returns, delivery performance and customer retention.
+The **Revenue Recovery Command Center** is an interactive Data Analytics platform designed to help e-commerce teams understand revenue exposure, customer inactivity, product returns, delivery performance and customer retention.
 
 It brings together SQL-based analysis, Python data processing, exploratory machine learning and interactive Streamlit visualisations in one application.
 
@@ -98,7 +98,7 @@ The platform is a decision-support and analytical demonstration. Its scores and 
 - Delivery performance monitoring.
 - Late-delivery analysis.
 - Isolation Forest-based anomaly detection.
-- Business Analyst Assistant for supported data questions.
+- Analytics Insights Assistant for supported data questions.
 
 ---
 
@@ -112,7 +112,7 @@ The project uses an e-commerce transactional dataset with 56 columns.
 | Unique orders | 90,000 |
 | Unique customers | 19,892 |
 | Unique products | 1,799 |
-| Data coverage | Jan 2024 – Sep 2026 |
+| Data coverage | Jan 2024 â€“ Sep 2026 |
 
 The dataset includes customer information, order timestamps, product categories, payment values, delivery details, return flags, return reasons and refund amounts.
 
@@ -130,8 +130,8 @@ The following results were calculated using the documented lifecycle definitions
 | Fulfilled items | 156,304 |
 | Returned items | 20,843 |
 | Return rate | 13.33% |
-| Recorded refund amount | ₹4,33,97,978 |
-| Historical revenue exposure (12M) | ₹9,87,02,644 |
+| Recorded refund amount | â‚¹4,33,97,978 |
+| Historical revenue exposure (12M) | â‚¹9,87,02,644 |
 
 These are descriptive dataset results, not forecasts or verified business outcomes.
 
@@ -182,43 +182,43 @@ For detailed definitions, see [`docs/metric_definitions.md`](docs/metric_definit
 
 ```text
 revenue-recovery-command-center/
-│
-├── dashboard/
-│   └── app.py
-│
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── docs/
-│   └── metric_definitions.md
-│
-├── models/
-│   ├── anomaly_detection.py
-│   ├── customer_segmentation.py
-│   └── recovery_priority.py
-│
-├── outputs/                 # Generated locally
-│
-├── sql/
-│   ├── 02_business_analysis.sql
-│   └── 03_customer_lifecycle.sql
-│
-├── src/
-│   ├── business_analysis.py
-│   ├── business_analyst_assistant.py
-│   ├── clean_data.py
-│   ├── load_to_postgres.py
-│   ├── 01_create_schema.sql
-│   ├── retention_analytics.py
-│   └── run_lifecycle_analysis.py
-│
-├── tests/
-│   └── test_retention_analytics.py
-│
-├── index.html
-├── requirements.txt
-└── README.md
+â”‚
+â”œâ”€â”€ dashboard/
+â”‚   â””â”€â”€ app.py
+â”‚
+â”œâ”€â”€ data/
+â”‚   â”œâ”€â”€ raw/
+â”‚   â””â”€â”€ processed/
+â”‚
+â”œâ”€â”€ docs/
+â”‚   â””â”€â”€ metric_definitions.md
+â”‚
+â”œâ”€â”€ models/
+â”‚   â”œâ”€â”€ anomaly_detection.py
+â”‚   â”œâ”€â”€ customer_segmentation.py
+â”‚   â””â”€â”€ recovery_priority.py
+â”‚
+â”œâ”€â”€ outputs/                 # Generated locally
+â”‚
+â”œâ”€â”€ sql/
+â”‚   â”œâ”€â”€ 02_business_analysis.sql
+â”‚   â””â”€â”€ 03_customer_lifecycle.sql
+â”‚
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ business_analysis.py
+â”‚   â”œâ”€â”€ analytics_insights_assistant.py
+â”‚   â”œâ”€â”€ clean_data.py
+â”‚   â”œâ”€â”€ load_to_postgres.py
+â”‚   â”œâ”€â”€ 01_create_schema.sql
+â”‚   â”œâ”€â”€ retention_analytics.py
+â”‚   â””â”€â”€ run_lifecycle_analysis.py
+â”‚
+â”œâ”€â”€ tests/
+â”‚   â””â”€â”€ test_retention_analytics.py
+â”‚
+â”œâ”€â”€ index.html
+â”œâ”€â”€ requirements.txt
+â””â”€â”€ README.md
 ```
 
 ---
@@ -314,8 +314,8 @@ When configured, the application attempts PostgreSQL first and can fall back to 
 
 SQL analysis scripts are maintained in the `sql/` directory.
 
-- `02_business_analysis.sql` — business, revenue, refund and operational analysis.
-- `03_customer_lifecycle.sql` — customer inactivity, churn proxy, returns, cohort retention and historical revenue exposure.
+- `02_business_analysis.sql` â€” business, revenue, refund and operational analysis.
+- `03_customer_lifecycle.sql` â€” customer inactivity, churn proxy, returns, cohort retention and historical revenue exposure.
 
 The database schema is maintained separately in `src/01_create_schema.sql`.
 
@@ -341,9 +341,9 @@ Coverage includes:
 
 ---
 
-## Business Analyst Assistant
+## Analytics Insights Assistant
 
-The dashboard includes a rule-based Business Analyst Assistant for a supported set of questions about the loaded business data.
+The dashboard includes a rule-based Analytics Insights Assistant for a supported set of questions about the loaded business data.
 
 It does not use an external LLM API and does not require an AI API key.
 
@@ -382,3 +382,4 @@ https://github.com/tyagivanshika91-sudo/revenue-recovery-command-center
   <b>Built by Vanshika Tyagi</b><br/>
   Data Analytics | Python | SQL | Business Intelligence
 </p>
+
