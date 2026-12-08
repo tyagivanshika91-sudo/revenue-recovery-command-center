@@ -18,7 +18,7 @@ st.set_page_config(
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-OUTPUTS_DIR = PROJECT_ROOT / "outputs"
+DEMO_MODE = os.getenv("DEMO_MODE", "1") == "1"
 
 # --------------------------------------------------
 # FUTURISTIC 3D VISUAL THEME (presentation only)
@@ -201,8 +201,8 @@ db_name = os.getenv("DB_NAME", "revenue_recovery_db")
 
 @st.cache_data(ttl=300)
 def load_local_csv_data():
-    orders_file = PROJECT_ROOT / "data" / "processed" / "orders_clean.csv"
-    items_file = PROJECT_ROOT / "data" / "processed" / "order_items_clean.csv"
+    orders_file = DATA_DIR / "orders_clean.csv"
+    items_file = DATA_DIR / "order_items_clean.csv"
 
     if not orders_file.exists() or not items_file.exists():
         raise FileNotFoundError(
@@ -267,7 +267,7 @@ def load_database_data(connection_url):
         database_engine.dispose()
 
 
-if db_password:
+if db_password and not DEMO_MODE:
     try:
         connection_url = (
             f"postgresql+psycopg2://{quote_plus(db_user)}:"
