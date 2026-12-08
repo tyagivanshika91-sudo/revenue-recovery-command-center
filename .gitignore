@@ -46,4 +46,12 @@ dashboard/app_source.txt
 dashboard_app_code.txt
 
 # Generated outputs and local ML models
-outputs/
+outputs/# Demo model binaries
+demo_data/outputs/*.joblib
+
+# Local backup files
+*.bak
+
+# Python cache
+__pycache__/# Exclude all local analysis outputs
+/outputs/

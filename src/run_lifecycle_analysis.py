@@ -12,8 +12,14 @@ from src.retention_analytics import (
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data" / "processed"
-OUTPUT_DIR = BASE_DIR / "outputs"
+DEMO_MODE = __import__("os").getenv("DEMO_MODE", "0") == "1"
+
+DATA_DIR = BASE_DIR / ("demo_data" if DEMO_MODE else "data") / "processed"
+OUTPUT_DIR = (
+    BASE_DIR / "demo_data" / "outputs"
+    if DEMO_MODE
+    else BASE_DIR / "outputs"
+)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

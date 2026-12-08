@@ -18,11 +18,20 @@ print("=" * 60)
 print("ORDER ANOMALY DETECTION - ISOLATION FOREST")
 print("=" * 60)
 
-OUTPUT_FILE = "outputs/order_anomalies.csv"
-SUMMARY_FILE = "outputs/anomaly_summary.csv"
-MODEL_FILE = "outputs/anomaly_detection_model.joblib"
+BASE_DIR = Path(__file__).resolve().parent.parent
+DEMO_MODE = os.getenv("DEMO_MODE", "0") == "1"
 
-os.makedirs("outputs", exist_ok=True)
+DATA_DIR = BASE_DIR / ("demo_data" if DEMO_MODE else "data") / "processed"
+OUTPUT_DIR = (
+    BASE_DIR / "demo_data" / "outputs"
+    if DEMO_MODE
+    else BASE_DIR / "outputs"
+)
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+OUTPUT_FILE = str(OUTPUT_DIR / "order_anomalies.csv")
+SUMMARY_FILE = str(OUTPUT_DIR / "anomaly_summary.csv")
+MODEL_FILE = str(OUTPUT_DIR / "anomaly_detection_model.joblib")
 
 # --------------------------------------------------
 # DATABASE CONNECTION WITH LOCAL CSV FALLBACK
@@ -34,8 +43,7 @@ db_host = os.getenv("DB_HOST", "127.0.0.1")
 db_port = os.getenv("DB_PORT", "5432")
 db_name = os.getenv("DB_NAME", "revenue_recovery_db")
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-orders_file = BASE_DIR / "data" / "processed" / "orders_clean.csv"
+orders_file = DATA_DIR / "orders_clean.csv"
 
 query = """
     SELECT
@@ -59,7 +67,7 @@ query = """
 """
 
 df = None
-if db_password:
+if db_password and not DEMO_MODE:
     connection_url = (
         f"postgresql+psycopg2://{quote_plus(db_user)}:"
         f"{quote_plus(db_password)}@{db_host}:{db_port}/{db_name}"

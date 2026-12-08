@@ -1,5 +1,6 @@
 
 import os
+from pathlib import Path
 import pandas as pd
 
 # --------------------------------------------------
@@ -10,9 +11,19 @@ print("=" * 60)
 print("EXPLAINABLE CUSTOMER RECOVERY PRIORITY ENGINE")
 print("=" * 60)
 
-INPUT_FILE = "outputs/customer_segments.csv"
-OUTPUT_FILE = "outputs/customer_recovery_priority.csv"
-SUMMARY_FILE = "outputs/recovery_priority_summary.csv"
+BASE_DIR = Path(__file__).resolve().parent.parent
+DEMO_MODE = os.getenv("DEMO_MODE", "0") == "1"
+
+OUTPUT_DIR = (
+    BASE_DIR / "demo_data" / "outputs"
+    if DEMO_MODE
+    else BASE_DIR / "outputs"
+)
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+INPUT_FILE = str(OUTPUT_DIR / "customer_segments.csv")
+OUTPUT_FILE = str(OUTPUT_DIR / "customer_recovery_priority.csv")
+SUMMARY_FILE = str(OUTPUT_DIR / "recovery_priority_summary.csv")
 
 if not os.path.exists(INPUT_FILE):
     raise FileNotFoundError(

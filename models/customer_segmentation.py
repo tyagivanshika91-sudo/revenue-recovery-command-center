@@ -12,11 +12,20 @@ from sklearn.preprocessing import StandardScaler
 
 
 # --------------------------------------------------
+# --------------------------------------------------
 # CONFIGURATION
 # --------------------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = BASE_DIR / "outputs"
+DEMO_MODE = os.getenv("DEMO_MODE", "0") == "1"
+
+DATA_DIR = BASE_DIR / ("demo_data" if DEMO_MODE else "data") / "processed"
+
+OUTPUT_DIR = (
+    BASE_DIR / "demo_data" / "outputs"
+    if DEMO_MODE
+    else BASE_DIR / "outputs"
+)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 N_CLUSTERS = 4
@@ -37,6 +46,7 @@ def connect_database():
 
     if not DB_PASSWORD:
         raise ValueError(
+        orders_file = DATA_DIR / "orders_clean.csv"
             "DB_PASSWORD is missing. Set it in PowerShell first."
         )
 
@@ -56,7 +66,7 @@ def connect_database():
 def load_customer_data(engine=None):
 
     if engine is None:
-        orders_file = BASE_DIR / "data" / "processed" / "orders_clean.csv"
+        orders_file = DATA_DIR / "orders_clean.csv"
         if not orders_file.exists():
             raise FileNotFoundError(
                 f"Processed orders file not found: {orders_file}. "
@@ -82,7 +92,7 @@ def load_customer_data(engine=None):
             FROM revenue_recovery.orders
             WHERE customer_id IS NOT NULL
         """
-        print("\nLoading customer order data from PostgreSQL...")
+    print("\nLoading customer order data from PostgreSQL...")
         orders = pd.read_sql(query, engine)
 
     if orders.empty:
@@ -320,7 +330,7 @@ def main():
     print("=" * 55)
 
     engine = None
-    if DB_PASSWORD:
+    if DB_PASSWORD and not DEMO_MODE:
         try:
             engine = connect_database()
         except Exception as error:
@@ -344,6 +354,7 @@ def main():
         rfm, cluster_summary, name_mapping = name_segments(rfm)
 
         save_outputs(
+
             rfm,
             cluster_summary,
             scaler,

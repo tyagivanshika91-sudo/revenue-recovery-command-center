@@ -92,21 +92,29 @@ def build_customer_lifecycle(
     agg.loc[agg["is_churned"], "lifecycle_status"] = "Churned"
 
     # Attach latest known customer attributes for descriptive driver analysis.
+
+    # Attach latest known customer attributes for descriptive driver analysis.
     attribute_columns = [
-        c for c in ["gender", "age", "region", "state", "city_tier",
-                    "is_plus_member", "device", "payment_method"]
+        c for c in [
+            "gender",
+            "age",
+            "region",
+            "state",
+            "city_tier",
+            "is_plus_member",
+            "device",
+            "payment_method",
+        ]
         if c in data.columns
     ]
+
     if attribute_columns:
         latest = (
             data.sort_values("order_datetime")
             .groupby("customer_id", as_index=False)
             .tail(1)[["customer_id"] + attribute_columns]
         )
-        latest = (
-    data.groupby("customer_id", sort=False)
-    .tail(1)[["customer_id"] + attribute_columns]
-)
+        agg = agg.merge(latest, on="customer_id", how="left")
 
     mature = agg[agg["is_mature_customer"]]
     mature_count = int(mature["customer_id"].nunique())
@@ -128,7 +136,7 @@ def build_customer_lifecycle(
         "at_risk_days": at_risk_days,
     }
 
-    
+
     # Transparent win-back ranking heuristic.
     # This score prioritises customers for review; it is not a
     # prediction of campaign response or recovered revenue.

@@ -1,0 +1,11 @@
+{
+  "dataset_end": "2026-09-30T00:00:00",
+  "eligible_customers": 1795,
+  "mature_customers": 1624,
+  "churned_customers": 1208,
+  "churn_rate_pct": 74.38423645320196,
+  "retention_rate_pct": 25.615763546798036,
+  "revenue_at_risk_12m": 19539154.169999998,
+  "churn_days": 90,
+  "at_risk_days": 60
+}
