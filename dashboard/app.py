@@ -19,7 +19,7 @@ st.set_page_config(
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEMO_MODE = os.getenv("DEMO_MODE", "1") == "1"
-
+DATA_DIR = PROJECT_ROOT / ("demo_data" if DEMO_MODE else "data") / "processed"
 # --------------------------------------------------
 # FUTURISTIC 3D VISUAL THEME (presentation only)
 # --------------------------------------------------
